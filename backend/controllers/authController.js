@@ -96,4 +96,52 @@ const loginUser = async (req, res) => {
   }
 };
 
-module.exports = { registerUser, loginUser };
+// @desc    Get user profile
+// @route   GET /api/auth/profile
+const getUserProfile = async (req, res) => {
+  try {
+    // req.user.id comes from the authMiddleware
+    const [users] = await db.query('SELECT id, name, email, phone, role FROM users WHERE id = ?', [req.user.id]);
+    
+    if (users.length === 0) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    res.status(200).json(users[0]);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error fetching profile' });
+  }
+};
+
+// @desc    Update user profile
+// @route   PUT /api/auth/profile
+const updateUserProfile = async (req, res) => {
+  try {
+    const { name, phone } = req.body;
+
+    // Update the user in the database
+    const [result] = await db.query(
+      'UPDATE users SET name = ?, phone = ? WHERE id = ?',
+      [name, phone, req.user.id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    // Fetch the updated user data to send back
+    const [users] = await db.query('SELECT id, name, email, phone, role FROM users WHERE id = ?', [req.user.id]);
+
+    res.status(200).json({
+      message: 'Profile updated successfully',
+      user: users[0]
+    });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error updating profile' });
+  }
+};
+
+module.exports = { registerUser, loginUser, getUserProfile, updateUserProfile };
