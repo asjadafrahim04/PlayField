@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import api from '../api/axios';
 
 export default function Register() {
   const [formData, setFormData] = useState({
@@ -8,15 +9,33 @@ export default function Register() {
     phone: '',
     password: ''
   });
+  const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
-    console.log("Register attempt:", formData);
-    // We will connect this to the backend later
+    setError('');
+    setIsLoading(true);
+
+    try {
+      // Send data to backend
+      await api.post('/auth/register', formData);
+      
+      alert('Registration successful! Please login.');
+      navigate('/login'); // Redirect to login page
+      
+    } catch (err) {
+      // Show the error message from the backend
+      setError(err.response?.data?.message || 'Something went wrong. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -29,6 +48,13 @@ export default function Register() {
           <h1 className="text-2xl font-bold text-gray-800">Create an Account</h1>
           <p className="text-gray-500 text-sm">Join PlayField to book your turf</p>
         </div>
+
+        {/* Error Message Display */}
+        {error && (
+          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4 text-sm">
+            <span className="block sm:inline">{error}</span>
+          </div>
+        )}
 
         {/* Form */}
         <form onSubmit={handleRegister} className="space-y-4">
@@ -87,9 +113,10 @@ export default function Register() {
 
           <button 
             type="submit" 
-            className="w-full bg-blue-600 text-white py-2 rounded-lg font-semibold hover:bg-blue-700 transition duration-200"
+            disabled={isLoading}
+            className="w-full bg-blue-600 text-white py-2 rounded-lg font-semibold hover:bg-blue-700 transition duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed"
           >
-            Register
+            {isLoading ? 'Registering...' : 'Register'}
           </button>
         </form>
 
