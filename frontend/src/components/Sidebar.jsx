@@ -10,7 +10,6 @@ export default function Sidebar() {
     navigate('/login');
   };
 
-  // Helper function to highlight the active link
   const isActive = (path) => location.pathname === path;
 
   const linkClass = (path) => `
@@ -19,6 +18,13 @@ export default function Sidebar() {
       ? 'bg-blue-50 text-blue-700' 
       : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'}
   `;
+
+  // Safely get user data
+  const userString = localStorage.getItem('user');
+  const user = userString ? JSON.parse(userString) : null;
+  
+  // Check if role is OWNER or ADMIN
+  const isOwner = user?.role === 'OWNER' || user?.role === 'ADMIN';
 
   return (
     <aside className="w-64 bg-white border-r border-gray-200 min-h-screen flex flex-col">
@@ -29,19 +35,27 @@ export default function Sidebar() {
 
       <nav className="flex-1 px-4 space-y-2 mt-4">
         <Link to="/dashboard" className={linkClass('/dashboard')}>
-           <strong>Dashboard</strong>
+          <span>🏠</span> Dashboard
         </Link>
+        
+        {/* Only show this to OWNERS */}
+        {isOwner && (
+          <Link to="/create-playground" className={linkClass('/create-playground')}>
+            <span>➕</span> Add Playground
+          </Link>
+        )}
+
         <Link to="/playgrounds" className={linkClass('/playgrounds')}>
-          <strong>Find Playgrounds</strong>
+          <span>⚽</span> Find Playgrounds
         </Link>
         <Link to="/my-bookings" className={linkClass('/my-bookings')}>
-          <strong>My Bookings</strong> 
+          <span>📅</span> My Bookings
         </Link>
         <Link to="/favourites" className={linkClass('/favourites')}>
-          <strong>Favourites</strong> 
+          <span>❤️</span> Favourites
         </Link>
         <Link to="/profile" className={linkClass('/profile')}>
-          <strong>Profile</strong> 
+          <span>👤</span> Profile
         </Link>
       </nav>
 
@@ -50,7 +64,7 @@ export default function Sidebar() {
           onClick={handleLogout}
           className="w-full flex items-center gap-3 px-4 py-3 text-red-600 font-medium rounded-lg hover:bg-red-50 transition-colors"
         >
-          <strong>Logout</strong> 
+          <span>🚪</span> Logout
         </button>
       </div>
     </aside>

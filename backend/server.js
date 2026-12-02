@@ -3,6 +3,8 @@ const express = require('express');
 const cors = require('cors');
 const db = require('./config/db');
 const authRoutes = require('./routes/authRoutes'); 
+const playgroundRoutes = require('./routes/playgroundRoutes');
+const bookingRoutes = require('./routes/bookingRoutes');
 
 const app = express();
 
@@ -10,6 +12,8 @@ const app = express();
 app.use(cors()); // Allows the frontend to talk to the backend
 app.use(express.json()); // Allows us to read JSON data from requests
 app.use('/api/auth', authRoutes);
+app.use('/api/playgrounds', playgroundRoutes);
+app.use('/api/bookings', bookingRoutes);
 
 // A simple test route
 app.get('/', (req, res) => {
